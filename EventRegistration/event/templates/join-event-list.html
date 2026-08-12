@@ -1,0 +1,68 @@
+{% extends 'dashboard_layout.html' %}
+{% block title %}Event Registrations{% endblock %}
+
+{% block content %}
+<div class="center-box" style="max-width: 900px;">
+    <div class="header">
+        <h2 style="margin: 0; color: #1e293b;">Registered Members</h2>
+        <a href="{% url 'dashboard_page' 'add-event-member' %}" class="btn-bright">+ Add Member</a>
+    </div>
+    <div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Email Address</th>
+                <th>Event Name</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reg in registrations %}
+            <tr>
+                <td>#{{ reg.id }}</td>
+                <td><strong>{{ reg.full_name }}</strong></td>
+                <td>{{ reg.email }}</td>
+                <td>{{ reg.event.name }}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-danger border-0" data-bs-toggle="modal" data-bs-target="#deleteRegModal{{ reg.id }}"><i class="fa-solid fa-trash"></i></button>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center py-4 text-muted">No members found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</div>
+
+<!-- MODALS MOVED OUTSIDE -->
+{% for reg in registrations %}
+<!-- Delete Member Modal -->
+<div class="modal fade" id="deleteRegModal{{ reg.id }}" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-white shadow-lg border-0 rounded-4">
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="item_id" value="{{ reg.id }}">
+                <div class="modal-header bg-danger text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-xmark me-2"></i> Confirm Removal</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body py-4 fs-5 text-center">
+                    Remove <strong>{{ reg.full_name }}</strong> from the event <br>"{{ reg.event.name }}"?
+                </div>
+                <div class="modal-footer border-top-0 justify-content-center">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger px-4">Yes, Remove</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

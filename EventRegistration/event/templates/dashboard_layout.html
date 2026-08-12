@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Panel{% endblock %}</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Base CSS Variables */
+        :root, [data-bs-theme="light"] {
+            --theme-header-bg: linear-gradient(90deg, #1f2937 0%, #374151 45%, #6366f1 100%);
+            --header-text: #ffffff;
+            
+            --theme-sidebar-bg: #ffffff;
+            --sidebar-text: #1e293b;
+            --sidebar-hover-bg: rgba(0,0,0,0.08);
+
+            --theme-font-size: 16px;
+            --theme-font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            
+            /* Light Mode Variables */
+            --bg-body: #f4f6f9;
+            --bg-box: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #f1f5f9;
+            --input-bg: #f8fafc;
+            --input-border: #cbd5e1;
+            --table-header-bg: #f8fafc;
+        }
+
+        /* Dark Theme Overrides */
+        [data-bs-theme="dark"] {
+            --bg-body: #0f172a;      
+            --bg-box: #1e293b;       
+            --text-main: #f8fafc;    
+            --text-muted: #94a3b8;   
+            --border-color: #334155; 
+            --input-bg: #0f172a;     
+            --input-border: #475569; 
+            --table-header-bg: #0f172a;
+        }
+
+        /* =======================================================
+           THE ULTIMATE DARK MODE FORCER (OVERRIDING BOOTSTRAP)
+           ======================================================= */
+        
+        [data-bs-theme="dark"] .bg-white, 
+        [data-bs-theme="dark"] .bg-light { 
+            background-color: var(--input-bg) !important; 
+            color: var(--text-main) !important; 
+        }
+        
+        /* Forces the text-dark class in the badges to become white */
+        [data-bs-theme="dark"] .text-dark,
+        [data-bs-theme="dark"] .badge.text-dark { 
+            color: #ffffff !important; 
+        }
+
+        [data-bs-theme="dark"] .modal-content {
+            background-color: var(--bg-box) !important;
+            border-color: var(--border-color) !important;
+        }
+        
+        [data-bs-theme="dark"] .form-control, 
+        [data-bs-theme="dark"] .form-select,
+        [data-bs-theme="dark"] select option {
+            background-color: var(--input-bg) !important;
+            color: var(--text-main) !important;
+            border-color: var(--input-border) !important;
+        }
+
+        /* DESTROY BOOTSTRAP TABLE BACKGROUNDS IN DARK MODE */
+        [data-bs-theme="dark"] table,
+        [data-bs-theme="dark"] .table {
+            --bs-table-bg: transparent !important;
+            --bs-table-color: var(--text-main) !important;
+            --bs-table-border-color: var(--border-color) !important;
+            --bs-table-accent-bg: transparent !important;
+            background-color: transparent !important;
+            color: var(--text-main) !important;
+        }
+        
+        /* FORCE ALL HEADERS (EVEN .table-light) TO BE DARK */
+        [data-bs-theme="dark"] table th,
+        [data-bs-theme="dark"] .table th,
+        [data-bs-theme="dark"] table thead th,
+        [data-bs-theme="dark"] .table-light th,
+        [data-bs-theme="dark"] thead.table-light th {
+            background-color: var(--table-header-bg) !important;
+            color: var(--text-muted) !important;
+            border-bottom: 2px solid var(--border-color) !important;
+            box-shadow: none !important;
+        }
+
+        /* FORCE ALL ROWS TO BE TRANSPARENT (NO WHITE FLASHES) */
+        [data-bs-theme="dark"] table td,
+        [data-bs-theme="dark"] .table td,
+        [data-bs-theme="dark"] table tbody td,
+        [data-bs-theme="dark"] table > tbody > tr > * {
+            background-color: transparent !important;
+            color: var(--text-main) !important;
+            border-color: var(--border-color) !important;
+            box-shadow: none !important;
+        }
+        
+        [data-bs-theme="dark"] strong, 
+        [data-bs-theme="dark"] b {
+            color: #ffffff !important;
+        }
+
+        /* =======================================================
+           KILL ALL HOVER EFFECTS ON TABLES EVERYWHERE
+           ======================================================= */
+        table tr:hover td,
+        table tr:hover th,
+        .table-hover tbody tr:hover td,
+        .table-hover tbody tr:hover th,
+        table > tbody > tr:hover > *,
+        .table > tbody > tr:hover > * {
+            background-color: transparent !important;
+            color: inherit !important;
+            box-shadow: none !important;
+        }
+
+        /* Layout Basics */
+        body { 
+            background: var(--bg-body); 
+            font-size: var(--theme-font-size);
+            font-family: var(--theme-font-family);
+            color: var(--text-main);
+            transition: background 0.4s ease, font-size 0.3s ease, color 0.3s ease;
+        }
+        
+        body.text-sm-mode { --theme-font-size: 14px; }
+        body.text-lg-mode { --theme-font-size: 18px; }
+
+        /* Dynamic Sidebar */
+        .sidebar { 
+            width: 260px; 
+            background: var(--theme-sidebar-bg); 
+            color: var(--sidebar-text);
+            box-shadow: 12px 0 30px rgba(0,0,0, 0.15); 
+            border-right: 1px solid var(--border-color); 
+            transition: background 0.4s ease, margin-left 0.3s ease-in-out;
+            margin-left: 0;
+            overflow-x: hidden;
+        }
+        
+        .sidebar.collapsed { margin-left: -260px; }
+        
+        .sidebar a { color: var(--sidebar-text); text-decoration: none; }
+        .nav-link { color: var(--sidebar-text); transition: all 0.2s ease; border-radius: 10px; padding: 10px 12px; margin-bottom: 2px; font-size: 0.9em;}
+        .nav-link:hover { background: var(--sidebar-hover-bg); color: var(--sidebar-text); }
+        .nav-heading { color: var(--sidebar-text); opacity: 0.6; font-size: 0.75em; text-transform: uppercase; font-weight: 700; margin: 15px 0 5px 15px; letter-spacing: 0.5px; }
+        
+        /* Dynamic Header */
+        .main-header { 
+            background: var(--theme-header-bg); 
+            color: var(--header-text);
+            transition: background 0.4s ease; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+        }
+        .main-header a, .main-header i { color: var(--header-text) !important; }
+
+        .content-area { overflow-y: auto; }
+        
+        /* Dynamic Content Boxes */
+        .center-box, .form-container { 
+            background: var(--bg-box) !important; 
+            color: var(--text-main) !important;
+            padding: 30px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+            margin: 0 auto; 
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+        
+        .center-box h2, .form-container h2 { color: var(--text-main) !important; }
+        .center-box p, .form-container p { color: var(--text-muted) !important; }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; }
+        .btn-bright { background-color: #7C3AED; color: #ffffff; padding: 10px 20px; border: none; border-radius: 8px; font-size: 0.9em; font-weight: 600; text-decoration: none; cursor: pointer; transition: all 0.3s ease; }
+        
+        /* Tables general structure */
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background-color: var(--table-header-bg); color: var(--text-muted); padding: 15px; font-weight: 600; text-transform: uppercase; font-size: 0.85em; border-bottom: 2px solid var(--border-color); }
+        td { padding: 15px; border-bottom: 1px solid var(--border-color); color: var(--text-main); font-weight: 500; font-size: 0.9em; }
+        
+        /* Dynamic Forms */
+        .input-group { display: flex; flex-direction: column; margin-bottom: 15px; }
+        .input-group label { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-group input, .input-group select, .input-group textarea { width: 100%; padding: 12px 16px; border: 1px solid var(--input-border); border-radius: 10px; font-size: 15px; color: var(--text-main); background-color: var(--input-bg); outline: none; transition: all 0.3s ease; }
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus { border-color: #7C3AED; background-color: var(--bg-box); box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1); }
+        
+        .btn-submit { width: 100%; background-color: #7C3AED; color: #ffffff; border: none; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; }
+
+        .color-swatch { width: 28px; height: 28px; border-radius: 50%; display: inline-block; cursor: pointer; margin: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.3); border: 2px solid rgba(128,128,128,0.3); transition: transform 0.2s; }
+        .color-swatch:hover { transform: scale(1.2); border-color: #7C3AED; }
+
+        /* =======================================================
+           FIX FOR HEADER DROPDOWNS (PROFILE & NOTIFICATIONS)
+           ======================================================= */
+        .main-header .dropdown-menu {
+            background-color: var(--bg-box) !important;
+            border: 1px solid var(--border-color) !important;
+        }
+        
+        .main-header .dropdown-menu a, 
+        .main-header .dropdown-item,
+        .main-header .dropdown-header {
+            color: var(--text-main) !important;
+        }
+        
+        .main-header .dropdown-item:hover {
+            background-color: var(--border-color) !important;
+            color: var(--text-main) !important;
+        }
+        
+        .main-header .dropdown-item.text-danger {
+            color: #ef4444 !important;
+        }
+        .main-header .dropdown-item.text-danger:hover {
+            background-color: #fee2e2 !important;
+        }
+        
+        /* Ensure the small text inside notifications stays readable */
+        .main-header .dropdown-menu .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        /* =======================================================
+           RESPONSIVE TABLE FIX 
+           ======================================================= */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch; /* Smooth scrolling on mobile */
+            border-radius: 8px; /* Keeps the corners looking neat */
+        }
+        
+        /* Force the table cells to stay in one line so they actually trigger the scroll */
+        .table-responsive table th, 
+        .table-responsive table td {
+            white-space: nowrap; 
+        }
+
+        .ticket-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important; }
+    </style>
+</head>
+<body>
+<div class="container-fluid p-0 d-flex h-100 min-vh-100">
+    
+    <!-- Sidebar START -->
+    <div id="adminSidebar" class="d-flex flex-column flex-shrink-0 sidebar">
+        <a href="{% url 'dashboard' %}" class="d-flex align-items-center p-3 mb-0 me-md-auto text-decoration-none" style="background: rgba(0,0,0,0.05);">
+            <span class="fs-5 fw-bold">Admin Panel</span>
+        </a>
+        <div class="p-3 text-center d-flex flex-column align-items-center" style="background: rgba(0,0,0,0.02); border-bottom: 1px solid var(--border-color);">
+            {% if profile_pic %}
+                <img src="{{ profile_pic }}" alt="Profile" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; border: 2px solid #7C3AED;">
+            {% else %}
+                <i class="fa-solid fa-circle-user mb-2 text-info" style="font-size: 50px;"></i>
+            {% endif %}
+            <strong>{% if request.user.first_name %}{{ request.user.first_name }}{% else %}{{ request.user.username }}{% endif %}</strong>
+        </div>
+        
+        <ul class="nav nav-pills flex-column mb-auto overflow-auto p-2">
+            
+            {% if request.user.is_staff %}
+                <!-- ================= ADMIN SIDEBAR ================= -->
+                <li class="nav-item mt-1"><a href="{% url 'dashboard' %}" class="nav-link"><i class="fa-solid fa-gauge me-2" style="color: #0ea5e9;"></i> Dashboard</a></li>
+                <div class="nav-heading">Event Management</div>
+                <li><a href="{% url 'dashboard_page' 'create-event' %}" class="nav-link"><i class="fa-solid fa-plus-square me-2" style="color: #8b5cf6;"></i> Create Event</a></li>
+                <li><a href="{% url 'dashboard_page' 'event-list' %}" class="nav-link"><i class="fa-solid fa-table me-2" style="color: #8b5cf6;"></i> Event List</a></li>
+                <li><a href="{% url 'dashboard_page' 'complete-event-list' %}" class="nav-link"><i class="fa-solid fa-check-circle me-2" style="color: #10b981;"></i> Completed Events</a></li>
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center gap-2" href="{% url 'dashboard_page' 'qr-scanner' %}">
+                        <i class="fa-solid fa-qrcode" style="color: #10b981;"></i><span>Door Scanner</span>
+                    </a>
+                </li>
+                <div class="nav-heading">Categories</div>
+                <li><a href="{% url 'dashboard_page' 'create-category' %}" class="nav-link"><i class="fa-solid fa-pen-to-square me-2" style="color: #f59e0b;"></i> Create Category</a></li>
+                <li><a href="{% url 'dashboard_page' 'category-list' %}" class="nav-link"><i class="fa-solid fa-list me-2" style="color: #f59e0b;"></i> Category List</a></li>
+                <div class="nav-heading">Users & Members</div>
+                <li><a href="{% url 'dashboard_page' 'add-event-member' %}" class="nav-link"><i class="fa-solid fa-user-plus me-2" style="color: #ec4899;"></i> Add Event Member</a></li>
+                <li><a href="{% url 'dashboard_page' 'join-event-list' %}" class="nav-link"><i class="fa-solid fa-users me-2" style="color: #ec4899;"></i> Join Event List</a></li>
+            {% else %}
+                <!-- ================= PARTICIPANT SIDEBAR ================= -->
+                <li class="nav-item mt-1"><a href="{% url 'participant_dashboard' %}" class="nav-link"><i class="fa-solid fa-house me-2" style="color: #0ea5e9;"></i> Home</a></li>
+                <div class="nav-heading">My Hub</div>
+                <li><a href="{% url 'dashboard_page' 'available-events' %}" class="nav-link"><i class="fa-solid fa-calendar-check me-2" style="color: #10b981;"></i> Browse Events</a></li>
+                <li><a href="{% url 'participant_dashboard' %}" class="nav-link"><i class="fa-solid fa-ticket me-2" style="color: #8b5cf6;"></i> My Tickets</a></li>
+                <li><a href="{% url 'dashboard_page' 'my-wishlist' %}" class="nav-link"><i class="fa-solid fa-heart me-2" style="color: #f43f5e;"></i> My Wishlist</a></li>
+                <div class="nav-heading">Account</div>
+                <li><a href="{% url 'dashboard_page' 'edit-profile' %}" class="nav-link"><i class="fa-solid fa-user-pen me-2" style="color: #ec4899;"></i> Edit Profile</a></li>
+            {% endif %}
+        </ul>
+    </div> 
+    <!-- Sidebar END -->
+
+    <!-- Main Content wrapper START -->
+    <div class="d-flex flex-column flex-grow-1 w-100 h-100" style="overflow: hidden;">
+        
+        <!-- Header Panel -->
+        <header class="p-3 d-flex justify-content-between align-items-center main-header">
+            <div class="d-flex align-items-center">
+                <i id="sidebarToggle" class="fa-solid fa-bars fs-4 me-4" style="cursor: pointer; transition: transform 0.2s;"></i>
+                <a href="{% url 'dashboard' %}" class="text-decoration-none me-3 fw-bold">Home</a>
+            </div>
+            
+            <div class="d-flex gap-4 align-items-center">
+                
+                <!-- Notification Dropdown -->
+                <div class="dropdown">
+                    <a href="#" class="position-relative text-decoration-none" id="notifDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                        <i class="fa-regular fa-bell fs-5"></i>
+                        {% if unread_count > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6em;">
+                            {{ unread_count }}
+                        </span>
+                        {% endif %}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-lg" aria-labelledby="notifDropdown" style="width: 320px; max-height: 400px; overflow-y: auto;">
+                        <li class="dropdown-header fw-bold text-center border-bottom pb-2">Notifications ({{ unread_count }})</li>
+                        {% for notif in notifications %}
+                            <li>
+                                <div class="dropdown-item py-2 border-bottom d-flex justify-content-between align-items-start" style="white-space: normal; font-size: 0.85em;">
+                                    <div class="pe-2">
+                                        <span class="badge bg-primary me-1">New</span>
+                                        {{ notif.message }}
+                                        <div class="text-muted mt-1" style="font-size: 0.8em;">{{ notif.created_at|date:"M d, Y H:i" }}</div>
+                                    </div>
+                                    <a href="{% url 'mark_notification_read' notif.id %}" class="btn btn-sm btn-outline-success border-0" title="Mark as read" style="padding: 2px 6px;">
+                                        <i class="fa-solid fa-check"></i>
+                                    </a>
+                                </div>
+                            </li>
+                        {% empty %}
+                            <li><span class="dropdown-item text-center text-muted py-3">No new notifications.</span></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Profile Dropdown -->
+                <div class="dropdown">
+                    <a href="#" class="text-decoration-none" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        {% if profile_pic %}
+                            <img src="{{ profile_pic }}" alt="Profile" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid var(--header-text);">
+                        {% else %}
+                            <i class="fa-solid fa-users fs-5"></i>
+                        {% endif %}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="profileDropdown">
+                        <li><a class="dropdown-item" href="{% url 'dashboard_page' 'view-profile' %}"><i class="fa-solid fa-id-card me-2 text-muted"></i> View Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'dashboard_page' 'edit-profile' %}"><i class="fa-solid fa-user-pen me-2 text-muted"></i> Edit Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="fa-solid fa-sign-out-alt me-2"></i> Logout</a></li>
+                    </ul>
+                </div>
+
+                <!-- Personalization Toggle -->
+                <a href="#" data-bs-toggle="offcanvas" data-bs-target="#personalizePanel">
+                    <i class="fa-solid fa-palette fs-5"></i>
+                </a>
+            </div>
+        </header>
+
+        <main class="p-4 flex-grow-1 content-area">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<!-- Ultimate Customize AdminLTE Panel -->
+<div class="offcanvas offcanvas-end bg-body text-body shadow-lg" tabindex="-1" id="personalizePanel" aria-labelledby="personalizeLabel" style="width: 340px;">
+    <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
+        <h5 class="offcanvas-title fw-bold" id="personalizeLabel"><i class="fa-solid fa-sliders me-2 text-primary"></i> Theme Settings</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body" style="overflow-y: auto;">
+        
+        <h6 class="text-uppercase text-primary mb-3 fw-bold" style="font-size: 12px;">Color Mode</h6>
+        <div class="d-flex gap-2 mb-4">
+            <button class="btn w-100 fw-bold border-0" id="btnLightMode" onclick="setColorMode('light')"><i class="fa-solid fa-sun me-1"></i> Light</button>
+            <button class="btn w-100 fw-bold border-0" id="btnDarkMode" onclick="setColorMode('dark')"><i class="fa-solid fa-moon me-1"></i> Dark</button>
+        </div>
+
+        <hr class="border-secondary border-opacity-25 mb-4">
+        
+        <h6 class="text-uppercase text-primary mb-3 fw-bold" style="font-size: 12px;">Header Variants</h6>
+        
+        <!-- Dark Mode Header Colors -->
+        <div id="header-dark-swatches" class="flex-wrap gap-1 mb-4" style="display: none;">
+            <div class="color-swatch bg-dark" onclick="changeHeaderTheme('#212529', '#ffffff')" title="Dark"></div>
+            <div class="color-swatch bg-primary" onclick="changeHeaderTheme('#0d6efd', '#ffffff')" title="Blue"></div>
+            <div class="color-swatch bg-success" onclick="changeHeaderTheme('#198754', '#ffffff')" title="Green"></div>
+            <div class="color-swatch bg-danger" onclick="changeHeaderTheme('#dc3545', '#ffffff')" title="Red"></div>
+            <div class="color-swatch" style="background: #6f42c1;" onclick="changeHeaderTheme('#6f42c1', '#ffffff')" title="Purple"></div>
+            <div class="color-swatch" style="background: linear-gradient(90deg, #4c1d95 0%, #8b5cf6 100%);" onclick="changeHeaderTheme('linear-gradient(90deg, #4c1d95 0%, #8b5cf6 100%)', '#ffffff')"></div>
+        </div>
+
+        <!-- Light Mode Header Colors -->
+        <div id="header-light-swatches" class="flex-wrap gap-1 mb-4" style="display: flex;">
+            <div class="color-swatch" style="background: #ffffff;" onclick="changeHeaderTheme('#ffffff', '#1e293b')" title="Pure White"></div>
+            <div class="color-swatch" style="background: #f8f9fa;" onclick="changeHeaderTheme('#f8f9fa', '#1e293b')" title="Light Gray"></div>
+            <div class="color-swatch" style="background: #e0f2fe;" onclick="changeHeaderTheme('#e0f2fe', '#0369a1')" title="Soft Blue"></div>
+            <div class="color-swatch" style="background: #fce7f3;" onclick="changeHeaderTheme('#fce7f3', '#9d174d')" title="Soft Pink"></div>
+            <div class="color-swatch" style="background: #fef3c7;" onclick="changeHeaderTheme('#fef3c7', '#92400e')" title="Soft Yellow"></div>
+            <div class="color-swatch" style="background: linear-gradient(90deg, #1f2937 0%, #374151 45%, #6366f1 100%);" onclick="changeHeaderTheme('linear-gradient(90deg, #1f2937 0%, #374151 45%, #6366f1 100%)', '#ffffff')" title="Default Indigo"></div>
+        </div>
+
+        <h6 class="text-uppercase text-primary mb-3 fw-bold" style="font-size: 12px;">Sidebar Variants</h6>
+        
+        <!-- Dark Mode Sidebar Colors -->
+        <div id="sidebar-dark-swatches" class="flex-wrap gap-1 mb-4" style="display: none;">
+            <div class="color-swatch" style="background: linear-gradient(160deg, #2d3748 0%, #111827 100%);" onclick="changeSidebarTheme('linear-gradient(160deg, #2d3748 0%, #111827 100%)', '#ffffff', 'rgba(255,255,255,0.15)')" title="Dark Slate"></div>
+            <div class="color-swatch" style="background: #000000;" onclick="changeSidebarTheme('#000000', '#ffffff', 'rgba(255,255,255,0.2)')" title="Pitch Black"></div>
+            <div class="color-swatch" style="background: #1e1e2d;" onclick="changeSidebarTheme('#1e1e2d', '#ffffff', 'rgba(255,255,255,0.15)')" title="Navy Dark"></div>
+            <div class="color-swatch" style="background: #00332a;" onclick="changeSidebarTheme('#00332a', '#ffffff', 'rgba(255,255,255,0.15)')" title="Forest Green"></div>
+            <div class="color-swatch" style="background: #3b0000;" onclick="changeSidebarTheme('#3b0000', '#ffffff', 'rgba(255,255,255,0.15)')" title="Deep Red"></div>
+        </div>
+
+        <!-- Light Mode Sidebar Colors -->
+        <div id="sidebar-light-swatches" class="flex-wrap gap-1 mb-4" style="display: flex;">
+            <div class="color-swatch" style="background: #ffffff;" onclick="changeSidebarTheme('#ffffff', '#1e293b', 'rgba(0,0,0,0.08)')" title="Pure White"></div>
+            <div class="color-swatch" style="background: #f1f5f9;" onclick="changeSidebarTheme('#f1f5f9', '#334155', 'rgba(0,0,0,0.08)')" title="Light Gray"></div>
+            <div class="color-swatch" style="background: #e0e7ff;" onclick="changeSidebarTheme('#e0e7ff', '#3730a3', 'rgba(0,0,0,0.08)')" title="Light Indigo"></div>
+            <div class="color-swatch" style="background: #ffe4e6;" onclick="changeSidebarTheme('#ffe4e6', '#881337', 'rgba(0,0,0,0.08)')" title="Light Rose"></div>
+        </div>
+
+        <hr class="border-secondary border-opacity-25 mb-4">
+
+        <h6 class="text-uppercase text-primary mb-3 fw-bold" style="font-size: 12px;">Typography</h6>
+        
+        <label class="form-label text-muted small fw-bold">Font Family</label>
+        <select class="form-select form-select-sm mb-3" id="fontFamilySelect" onchange="changeFontFamily(this.value)">
+            <option value="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">Segoe UI (Default)</option>
+            <option value="Arial, Helvetica, sans-serif">Arial / Helvetica</option>
+            <option value="'Times New Roman', Times, serif">Times New Roman (Serif)</option>
+            <option value="'Courier New', Courier, monospace">Courier (Monospace)</option>
+            <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+        </select>
+
+        <label class="form-label text-muted small fw-bold">Font Size</label>
+        <div class="form-check mb-2">
+            <input class="form-check-input font-toggle" type="radio" name="fontSize" id="fontSmall" value="small">
+            <label class="form-check-label" for="fontSmall">Small text</label>
+        </div>
+        <div class="form-check mb-2">
+            <input class="form-check-input font-toggle" type="radio" name="fontSize" id="fontNormal" value="normal" checked>
+            <label class="form-check-label" for="fontNormal">Normal text</label>
+        </div>
+        <div class="form-check mb-4">
+            <input class="form-check-input font-toggle" type="radio" name="fontSize" id="fontLarge" value="large">
+            <label class="form-check-label" for="fontLarge">Large text</label>
+        </div>
+
+        <button class="btn btn-outline-danger btn-sm w-100 mt-2" onclick="resetThemes()">Reset to Default</button>
+    </div>
+</div>
+
+<!-- Bootstrap Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Sidebar Toggle Logic
+    document.getElementById('sidebarToggle').addEventListener('click', function() {
+        const sidebar = document.getElementById('adminSidebar');
+        sidebar.classList.toggle('collapsed');
+        this.style.transform = sidebar.classList.contains('collapsed') ? 'rotate(90deg)' : 'rotate(0deg)';
+    });
+
+    // Dark/Light Mode Logic
+    function setColorMode(mode) {
+        document.documentElement.setAttribute('data-bs-theme', mode);
+        localStorage.setItem('pref_colorMode', mode);
+        
+        const isDark = (mode === 'dark');
+        
+        // Update Buttons
+        document.getElementById('btnDarkMode').className = isDark ? 'btn btn-secondary w-100 fw-bold border-0' : 'btn btn-outline-secondary w-100 fw-bold border-0';
+        document.getElementById('btnLightMode').className = isDark ? 'btn btn-outline-primary w-100 fw-bold border-0' : 'btn btn-primary w-100 fw-bold border-0';
+        
+        // Hide/Show correct swatch containers
+        document.getElementById('header-dark-swatches').style.display = isDark ? 'flex' : 'none';
+        document.getElementById('header-light-swatches').style.display = isDark ? 'none' : 'flex';
+        document.getElementById('sidebar-dark-swatches').style.display = isDark ? 'flex' : 'none';
+        document.getElementById('sidebar-light-swatches').style.display = isDark ? 'none' : 'flex';
+        
+        // Apply saved colors FOR THIS MODE
+        if (isDark) {
+            const hBg = localStorage.getItem('pref_headerBg_dark') || '#212529';
+            const hTxt = localStorage.getItem('pref_headerText_dark') || '#ffffff';
+            const sBg = localStorage.getItem('pref_sidebarBg_dark') || 'linear-gradient(160deg, #2d3748 0%, #111827 100%)';
+            const sTxt = localStorage.getItem('pref_sidebarText_dark') || '#ffffff';
+            const sHov = localStorage.getItem('pref_sidebarHover_dark') || 'rgba(255,255,255,0.15)';
+            applyThemeProperties(hBg, hTxt, sBg, sTxt, sHov);
+        } else {
+            const hBg = localStorage.getItem('pref_headerBg_light') || 'linear-gradient(90deg, #1f2937 0%, #374151 45%, #6366f1 100%)';
+            const hTxt = localStorage.getItem('pref_headerText_light') || '#ffffff';
+            const sBg = localStorage.getItem('pref_sidebarBg_light') || '#ffffff';
+            const sTxt = localStorage.getItem('pref_sidebarText_light') || '#1e293b';
+            const sHov = localStorage.getItem('pref_sidebarHover_light') || 'rgba(0,0,0,0.08)';
+            applyThemeProperties(hBg, hTxt, sBg, sTxt, sHov);
+        }
+    }
+
+    function applyThemeProperties(hBg, hTxt, sBg, sTxt, sHov) {
+        document.documentElement.style.setProperty('--theme-header-bg', hBg);
+        document.documentElement.style.setProperty('--header-text', hTxt);
+        document.documentElement.style.setProperty('--theme-sidebar-bg', sBg);
+        document.documentElement.style.setProperty('--sidebar-text', sTxt);
+        document.documentElement.style.setProperty('--sidebar-hover-bg', sHov);
+    }
+
+    function changeHeaderTheme(bg, text) {
+        const mode = document.documentElement.getAttribute('data-bs-theme');
+        document.documentElement.style.setProperty('--theme-header-bg', bg);
+        document.documentElement.style.setProperty('--header-text', text);
+        localStorage.setItem(`pref_headerBg_${mode}`, bg);
+        localStorage.setItem(`pref_headerText_${mode}`, text);
+    }
+
+    function changeSidebarTheme(bg, text, hover) {
+        const mode = document.documentElement.getAttribute('data-bs-theme');
+        document.documentElement.style.setProperty('--theme-sidebar-bg', bg);
+        document.documentElement.style.setProperty('--sidebar-text', text);
+        document.documentElement.style.setProperty('--sidebar-hover-bg', hover);
+        localStorage.setItem(`pref_sidebarBg_${mode}`, bg);
+        localStorage.setItem(`pref_sidebarText_${mode}`, text);
+        localStorage.setItem(`pref_sidebarHover_${mode}`, hover);
+    }
+
+    document.querySelectorAll('.font-toggle').forEach(radio => {
+        radio.addEventListener('change', function() {
+            document.body.classList.remove('text-sm-mode', 'text-lg-mode');
+            if (this.value === 'small') document.body.classList.add('text-sm-mode');
+            if (this.value === 'large') document.body.classList.add('text-lg-mode');
+            localStorage.setItem('pref_fontSize', this.value);
+        });
+    });
+
+    function changeFontFamily(fontValue) {
+        document.documentElement.style.setProperty('--theme-font-family', fontValue);
+        localStorage.setItem('pref_fontFamily', fontValue);
+    }
+
+    function resetThemes() {
+        localStorage.clear();
+        location.reload();
+    }
+
+    window.onload = function() {
+        const savedColorMode = localStorage.getItem('pref_colorMode') || 'light';
+        setColorMode(savedColorMode);
+
+        const savedFontSize = localStorage.getItem('pref_fontSize');
+        if (savedFontSize) document.querySelector(`#font${savedFontSize.charAt(0).toUpperCase() + savedFontSize.slice(1)}`).click();
+
+        const savedFontFamily = localStorage.getItem('pref_fontFamily');
+        if (savedFontFamily) {
+            document.documentElement.style.setProperty('--theme-font-family', savedFontFamily);
+            document.getElementById('fontFamilySelect').value = savedFontFamily;
+        }
+    }
+</script>
+</body>
+</html>

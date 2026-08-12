@@ -1,0 +1,251 @@
+{% extends 'dashboard_layout.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    /* Dashboard Main Container */
+    .dashboard-wrapper {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding: 20px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Top Dark Blue Header */
+    .dash-header-banner {
+        background-color: #2b3a4a;
+        color: #ffffff;
+        text-align: center;
+        padding: 15px;
+        font-size: 24px;
+        font-weight: 700;
+        border-radius: 8px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    /* 4-Column Grid for Summary Cards */
+    .dash-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    /* Individual Card Styling */
+    .dash-card {
+        border-radius: 8px;
+        padding: 25px 20px;
+        color: white;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+    .dash-card:hover {
+        transform: translateY(-3px);
+    }
+
+    /* Exact Colors from Screenshot */
+    .card-blue { background-color: #3498db; }
+    .card-green { background-color: #2ecc71; }
+    .card-orange { background-color: #f39c12; }
+    .card-red { background-color: #e74c3c; }
+
+    /* Card Typography & Buttons */
+    .dash-card i { font-size: 40px; margin-bottom: 10px; opacity: 0.9; }
+    .dash-card h2 { font-size: 38px; margin: 0; font-weight: 700; line-height: 1; }
+    .dash-card p { font-size: 15px; margin: 8px 0 15px 0; font-weight: 500; }
+    
+    .btn-more-info {
+        background-color: #ffffff;
+        color: #333333;
+        border: none;
+        padding: 6px 20px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    .btn-more-info:hover { background-color: #f1f1f1; }
+
+    /* Table Container Styling */
+    .dash-table-wrapper {
+        background: #ffffff;
+        border-radius: 8px;
+        padding: 25px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .dash-table-wrapper h3 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        color: #1e293b;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    /* Table Layout */
+    .dash-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .dash-table th {
+        background-color: #2b3a4a;
+        color: #ffffff;
+        padding: 14px;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .dash-table td {
+        padding: 14px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 14px;
+        color: #334155;
+        text-align: center;
+    }
+    .dash-table tr:nth-child(even) { background-color: #f8fafc; }
+    .dash-table tr:hover { background-color: #f1f5f9; }
+
+    /* Status Badges */
+    .badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        color: white;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-block;
+    }
+    .badge-active { background-color: #2ecc71; }
+    .badge-completed { background-color: #3498db; }
+    .badge-pending { background-color: #e74c3c; }
+
+    /* Action Button */
+    .btn-edit {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        padding: 6px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: background-color 0.2s;
+    }
+    .btn-edit:hover { background-color: #2980b9; }
+</style>
+
+<div class="dashboard-wrapper">
+    <!-- Top Banner -->
+    <div class="dash-header-banner">
+        Event Management Dashboard
+    </div>
+
+    <!-- 4 Metric Cards -->
+    <div class="dash-cards-grid">
+        <div class="dash-card card-blue">
+            <i class="fa-solid fa-list"></i> <!-- Ensure FontAwesome is in your base template -->
+            <h2>{{ category_count|default:"10" }}</h2>
+            <p>Event Categories</p>
+            <a href="{% url 'category_list' %}" class="btn-more-info">More Info</a>
+        </div>
+
+        <div class="dash-card card-green">
+            <i class="fa-solid fa-calendar-days"></i>
+            <h2>{{ total_events|default:"35" }}</h2>
+            <p>Total Events</p>
+            <a href="{% url 'event_list' %}" class="btn-more-info">More Info</a>
+        </div>
+
+        <div class="dash-card card-orange">
+            <i class="fa-solid fa-users"></i>
+            <h2>{{ total_registrations|default:"540" }}</h2>
+            <p>User Registrations</p>
+            <a href="{% url 'join_event_list' %}" class="btn-more-info">More Info</a>
+        </div>
+
+        <div class="dash-card card-red">
+            <i class="fa-solid fa-circle-check"></i>
+            <h2>{{ completed_events|default:"20" }}</h2>
+            <p>Completed Events</p>
+            <a href="{% url 'complete_event_list' %}" class="btn-more-info">More Info</a>
+        </div>
+    </div>
+
+    <!-- Event List Table -->
+    <div class="dash-table-wrapper">
+        <h3>Event List</h3>
+        <table class="dash-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Event Name</th>
+                    <th>Category</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Venue</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Django Loop for Events -->
+                {% for event in recent_events %}
+                <tr>
+                    <td>{{ event.id }}</td>
+                    <td>{{ event.name }}</td>
+                    <td>{{ event.category.name }}</td>
+                    <td>{{ event.start_date|date:"d-m-Y" }}</td>
+                    <td>{{ event.end_date|date:"d-m-Y" }}</td>
+                    <td>{{ event.venue }}</td>
+                    <td>
+                        {% if event.status == 'Active' %}
+                            <span class="badge badge-active">Active</span>
+                        {% elif event.status == 'Completed' %}
+                            <span class="badge badge-completed">Completed</span>
+                        {% else %}
+                            <span class="badge badge-pending">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td><a href="#" class="btn-edit">Edit</a></td>
+                </tr>
+                
+                <!-- Fallback Mock Data so it looks like the screenshot before the DB is connected -->
+                {% empty %}
+                <tr>
+                    <td>1</td><td>Tech Fest</td><td>Technical</td><td>10-07-2026</td><td>12-07-2026</td><td>Auditorium</td>
+                    <td><span class="badge badge-active">Active</span></td>
+                    <td><button class="btn-edit">Edit</button></td>
+                </tr>
+                <tr>
+                    <td>2</td><td>Sports Meet</td><td>Sports</td><td>15-07-2026</td><td>16-07-2026</td><td>Ground</td>
+                    <td><span class="badge badge-completed">Completed</span></td>
+                    <td><button class="btn-edit">Edit</button></td>
+                </tr>
+                <tr>
+                    <td>3</td><td>Cultural Night</td><td>Cultural</td><td>20-07-2026</td><td>20-07-2026</td><td>Main Stage</td>
+                    <td><span class="badge badge-pending">Pending</span></td>
+                    <td><button class="btn-edit">Edit</button></td>
+                </tr>
+                <tr>
+                    <td>4</td><td>Hackathon</td><td>Technical</td><td>25-07-2026</td><td>26-07-2026</td><td>Lab 1</td>
+                    <td><span class="badge badge-active">Active</span></td>
+                    <td><button class="btn-edit">Edit</button></td>
+                </tr>
+                <tr>
+                    <td>5</td><td>Workshop</td><td>Seminar</td><td>28-07-2026</td><td>28-07-2026</td><td>Conference Hall</td>
+                    <td><span class="badge badge-completed">Completed</span></td>
+                    <td><button class="btn-edit">Edit</button></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

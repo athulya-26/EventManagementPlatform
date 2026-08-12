@@ -1,0 +1,24 @@
+{% extends 'dashboard_layout.html' %}
+{% block title %}Remove Wishlist Item{% endblock %}
+{% block content %}
+<div class="form-container" style="background-color: #ffffff; width: 100%; max-width: 600px; padding: 40px; border-radius: 20px; box-shadow: 0 15px 35px rgba(15, 23, 42, 0.08); margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 20px;">
+        <i class="fa-solid fa-heart-crack" style="font-size: 40px; color: #f59e0b; margin-bottom: 10px;"></i>
+        <h2 style="color: #0f172a; margin: 0;">Remove from Wishlist</h2>
+    </div>
+    
+    <form method="POST">
+        {% csrf_token %}
+        <div class="input-group" style="display: flex; flex-direction: column; margin-bottom: 20px;">
+            <label style="font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px; text-transform: uppercase;">Select Wishlist Entry</label>
+            <select name="wishlist_id" required style="...">
+    <option value="" disabled selected>Choose an entry to remove...</option>
+    {% for wish in wishlists %}
+        <option value="{{ wish.id }}">{{ wish.user_email }} - {{ wish.event.name }}</option>
+    {% endfor %}
+</select>
+        </div>
+        <button type="submit" style="width: 100%; background-color: #f59e0b; color: #ffffff; border: none; padding: 16px; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; text-transform: uppercase;">Remove Item</button>
+    </form>
+</div>
+{% endblock %}

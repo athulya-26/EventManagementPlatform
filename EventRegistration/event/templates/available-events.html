@@ -1,0 +1,78 @@
+{% extends 'dashboard_layout.html' %}
+
+{% block title %}Browse Events{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-2">
+    <div class="mb-4">
+        <h2 class="fw-bold m-0"><i class="fa-solid fa-calendar-check me-2 text-success"></i>Available Events</h2>
+        <p class="text-muted">Discover and register for upcoming events.</p>
+    </div>
+
+    <div class="row g-4">
+        {% for event in events %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-0" style="border-radius: 16px; overflow: hidden; transition: transform 0.2s;">
+                <!-- Card Header -->
+                <div class="bg-dark text-white p-4 text-center position-relative">
+                    <span class="badge bg-success position-absolute top-0 end-0 m-3 shadow-sm">Active</span>
+                    <h4 class="mb-1 fw-bold">{{ event.name }}</h4>
+                    <span class="badge bg-light bg-opacity-25 text-white border border-light border-opacity-50 mt-2">
+                        {{ event.category.name }}
+                    </span>
+                </div>
+                
+                <!-- Card Body -->
+                <div class="card-body bg-white p-4">
+                    <div class="d-flex align-items-center mb-3 text-muted">
+                        <i class="fa-regular fa-calendar-days text-primary me-3 fs-5"></i>
+                        <div>
+                            <small class="text-uppercase fw-bold d-block" style="font-size: 0.7em;">Date</small>
+                            <span class="fw-medium">{{ event.start_date|date:"M d, Y" }}</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-4 text-muted">
+                        <i class="fa-solid fa-location-dot text-danger me-3 fs-5"></i>
+                        <div>
+                            <small class="text-uppercase fw-bold d-block" style="font-size: 0.7em;">Venue</small>
+                            <span class="fw-medium">{{ event.venue }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-2 mt-auto">
+                        <!-- REGISTER FORM -->
+                        <form method="POST" class="flex-grow-1 m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="register">
+                            <input type="hidden" name="event_id" value="{{ event.id }}">
+                            <button type="submit" class="btn btn-primary w-100 fw-bold rounded-pill">
+                                Register Now
+                            </button>
+                        </form>
+                        
+                        <!-- WISHLIST FORM -->
+                        <form method="POST" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="wishlist">
+                            <input type="hidden" name="event_id" value="{{ event.id }}">
+                            <button type="submit" class="btn btn-outline-danger rounded-circle px-3" title="Add to Wishlist">
+                                <i class="fa-regular fa-heart"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-light border text-center py-5 shadow-sm rounded-4">
+                <i class="fa-solid fa-ghost fs-1 mb-3 text-muted"></i>
+                <h4 class="fw-bold">No events available</h4>
+                <p class="text-muted">Check back later for new upcoming events!</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

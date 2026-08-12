@@ -1,0 +1,129 @@
+﻿{% extends 'dashboard_layout.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Small style block specifically for the clickable cards -->
+<style>
+    .stat-card-link {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stat-card-link:hover {
+        transform: translateY(-5px);
+    }
+</style>
+
+<div class="center-box" style="max-width: 1200px;">
+    <div class="mb-4">
+        <h2 style="margin: 0; font-weight: 800;">Dashboard</h2>
+        <p>Welcome back. Here is a quick overview of your event management workspace.</p>
+    </div>
+
+    <!-- Stats Row (Now Fully Clickable!) -->
+    <div class="row mb-5">
+        
+        <!-- Categories Card -->
+        <div class="col-md-4 mb-3">
+            <a href="{% url 'dashboard_page' 'category-list' %}" class="stat-card-link">
+                <div class="p-4 rounded-4" style="background: rgba(124, 58, 237, 0.1); border: 1px solid rgba(124, 58, 237, 0.2);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="text-uppercase fw-bold mb-0" style="color: #7C3AED; font-size: 13px;">Categories</h6>
+                        <i class="fa-solid fa-folder text-primary fs-4"></i>
+                    </div>
+                    <h2 class="fw-bold mb-0" style="color: var(--text-main);">{{ category_count }}</h2>
+                    <small class="text-muted">Active categories</small>
+                </div>
+            </a>
+        </div>
+
+        <!-- Events Card -->
+        <div class="col-md-4 mb-3">
+            <a href="{% url 'dashboard_page' 'event-list' %}" class="stat-card-link">
+                <div class="p-4 rounded-4" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="text-uppercase fw-bold mb-0" style="color: #10B981; font-size: 13px;">Events</h6>
+                        <i class="fa-solid fa-calendar-check text-success fs-4"></i>
+                    </div>
+                    <h2 class="fw-bold mb-0" style="color: var(--text-main);">{{ total_events }}</h2>
+                    <small class="text-muted">Scheduled events</small>
+                </div>
+            </a>
+        </div>
+
+        <!-- Members Card -->
+        <div class="col-md-4 mb-3">
+            <a href="{% url 'dashboard_page' 'join-event-list' %}" class="stat-card-link">
+                <div class="p-4 rounded-4" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="text-uppercase fw-bold mb-0" style="color: #F59E0B; font-size: 13px;">Members</h6>
+                        <i class="fa-solid fa-users text-warning fs-4"></i>
+                    </div>
+                    <h2 class="fw-bold mb-0" style="color: var(--text-main);">{{ total_registrations }}</h2>
+                    <small class="text-muted">Registered participants</small>
+                </div>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Recent Activity Table -->
+    <div class="header d-flex justify-content-between align-items-center mb-3 border-bottom pb-3" style="border-color: var(--border-color) !important;">
+        <h4 class="m-0" style="color: var(--text-main); font-weight: 700;">Recent Activity</h4>
+        <a href="{% url 'dashboard_page' 'create-event' %}" class="btn-bright">+ Create Event</a>
+    </div>
+    
+    <table class="w-100">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Item</th>
+                <th>Category</th>
+                <th style="width: 25%;">Budget Utilization</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in recent_events %}
+            <tr>
+                <td>#{{ event.id }}</td>
+                <td><strong>{{ event.name }}</strong></td>
+                <td><span class="badge bg-secondary bg-opacity-25 text-dark border">{{ event.category.name }}</span></td>
+                
+                <!-- NEW BUDGET PROGRESS BAR -->
+                <td>
+                    <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 11px; font-weight: 700;">
+                        <span class="text-muted">₹{{ event.actual_expenses }} spent</span>
+                        <span style="color: var(--text-main);">₹{{ event.allocated_budget }}</span>
+                    </div>
+                    <div class="progress" style="height: 6px; background-color: var(--border-color); border-radius: 10px;">
+                        <div class="progress-bar {% if event.budget_utilization_percentage > 85 %}bg-danger{% elif event.budget_utilization_percentage > 50 %}bg-warning{% else %}bg-success{% endif %}" 
+                             role="progressbar" 
+                             style="width: {{ event.budget_utilization_percentage }}%; border-radius: 10px;" 
+                             aria-valuenow="{{ event.budget_utilization_percentage }}" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100">
+                        </div>
+                    </div>
+                </td>
+
+                <td>
+                    {% if event.status|lower == 'active' %}
+                        <span class="badge bg-success bg-opacity-25 text-success border border-success">Active</span>
+                    {% elif event.status|lower == 'completed' %}
+                        <span class="badge bg-primary bg-opacity-25 text-primary border border-primary">Completed</span>
+                    {% else %}
+                        <span class="badge bg-warning bg-opacity-25 text-warning border border-warning">Pending</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center py-4 text-muted">No recent events found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

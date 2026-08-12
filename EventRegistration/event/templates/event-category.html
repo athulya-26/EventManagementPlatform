@@ -1,0 +1,42 @@
+{% extends 'dashboard_layout.html' %}
+{% block title %}Assign Event Category{% endblock %}
+
+{% block content %}
+<style>
+    .form-card { background-color: #ffffff; width: 100%; max-width: 500px; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(209, 196, 233, 0.3); border: 1px solid #f0e6ef; transition: transform 0.2s ease, box-shadow 0.2s ease; margin: 0 auto; }
+    .form-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(209, 196, 233, 0.45); }
+    h2 { color: #6e1f96; margin-bottom: 20px; font-weight: 400; text-align: center; }
+    .input-group { margin-bottom: 20px; display: flex; flex-direction: column; }
+    label { margin-bottom: 8px; font-size: 14px; font-weight: bold; color: #6e1f96; }
+    select { padding: 12px; border: 2px solid #f0e6ef; border-radius: 8px; outline: none; color: #6e1f96; background-color: #fdfafc; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    select:focus { border-color: #d1c4e9; box-shadow: 0 0 0 3px rgba(209, 196, 233, 0.25); }
+    .btn-submit { width: 100%; background-color: #6e1f96; color: white; padding: 12px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: background-color 0.2s ease, transform 0.2s ease; }
+    .btn-submit:hover { background-color: #7f2fb0; transform: translateY(-1px); }
+</style>
+
+<div class="form-card">
+    <h2>Assign Category to Event</h2>
+    <form method="POST" action="">
+        {% csrf_token %}
+        <div class="input-group">
+            <label>Select Event</label>
+            <select name="event_id" required>
+                <option value="" disabled selected>Choose an event...</option>
+                {% for event in events %}
+                    <option value="{{ event.id }}">{{ event.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="input-group">
+            <label>Assign Category</label>
+            <select name="category_id" required>
+                <option value="" disabled selected>Choose a category...</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}">{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn-submit">Assign Category</button>
+    </form>
+</div>
+{% endblock %}

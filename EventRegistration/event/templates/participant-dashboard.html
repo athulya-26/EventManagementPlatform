@@ -1,0 +1,73 @@
+{% extends 'dashboard_layout.html' %}
+
+{% block title %}My Tickets{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-2">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold m-0"><i class="fa-solid fa-ticket me-2 text-primary"></i>My Tickets</h2>
+        <a href="{% url 'dashboard_page' 'available-events' %}" class="btn btn-primary fw-bold px-4 rounded-pill shadow-sm">
+            Find More Events
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {% if not tickets %}
+            <div class="col-12">
+                <div class="alert alert-info border-info bg-info bg-opacity-10 text-center py-5 shadow-sm rounded-4">
+                    <i class="fa-solid fa-calendar-xmark fs-1 mb-3 text-info"></i>
+                    <h4 class="fw-bold">No Active Tickets</h4>
+                    <p class="text-muted">You haven't registered for any upcoming events yet.</p>
+                </div>
+            </div>
+        {% else %}
+ {% for ticket in tickets %}
+            <div class="col-md-6 col-lg-4">
+                <!-- NEW: Anchor tag wrapping the card -->
+                <a href="{% url 'ticket_detail' ticket.id %}" class="text-decoration-none">
+                    <div class="card h-100 shadow-sm border-0 ticket-card" style="border-radius: 16px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s;">
+                        
+                        <div class="bg-primary text-white p-3 text-center" style="background: linear-gradient(135deg, #6366f1, #3b82f6) !important;">
+                            <h5 class="mb-1 fw-bold text-white">{{ ticket.event.name }}</h5>
+                            <small class="opacity-75 d-block"><i class="fa-regular fa-calendar me-1"></i> {{ ticket.event.start_date|date:"F d, Y" }}</small>
+                            <small class="opacity-75"><i class="fa-solid fa-location-dot me-1"></i> {{ ticket.event.venue }}</small>
+                        </div>
+                        
+                        <div class="card-body bg-white text-center d-flex flex-column justify-content-center align-items-center p-4">
+                            {% if ticket.qr_code %}
+                                <img src="{{ ticket.qr_code.url }}" alt="QR Code" class="img-fluid border rounded-3 p-2 shadow-sm mb-3" style="max-height: 160px; object-fit: contain;">
+                                
+                                <span class="badge 
+                                    {% if ticket.event.status|lower == 'completed' %}bg-danger
+                                    {% elif ticket.is_checked_in %}bg-secondary
+                                    {% else %}bg-success{% endif %} 
+                                    p-2 px-4 rounded-pill w-100 fs-6 shadow-sm">
+                                    
+                                    {% if ticket.event.status|lower == 'completed' %}
+                                        <i class="fa-solid fa-ban me-1"></i> Ticket Expired
+                                    {% elif ticket.is_checked_in %}
+                                        <i class="fa-solid fa-check-double me-1"></i> Already Used
+                                    {% else %}
+                                        <i class="fa-solid fa-qrcode me-1"></i> Valid Ticket
+                                    {% endif %}
+                                </span>
+                            {% else %}
+                                <div class="py-5 text-muted">
+                                    <i class="fa-solid fa-spinner fa-spin fs-2 mb-2"></i>
+                                    <p class="m-0">Generating Secure QR...</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- NEW: Helpful text at the bottom -->
+                        <div class="card-footer bg-light text-center border-0 py-2">
+                            <small class="text-primary fw-bold">Click to view full ticket <i class="fa-solid fa-arrow-right ms-1"></i></small>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

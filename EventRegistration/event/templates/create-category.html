@@ -1,0 +1,37 @@
+﻿{% extends 'dashboard_layout.html' %}
+{% block title %}Create Category{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2 style="text-align:center; margin-bottom:5px; color: #1e293b; font-weight: 800;">Create Category</h2>
+    <p style="text-align:center; color:#64748b; margin-bottom:25px; font-size: 14px;">Add a new category for organizing your events.</p>
+    
+    {% if error_msg %}
+    <div class="alert alert-danger fw-bold text-center shadow-sm" style="border-radius: 10px;">
+        <i class="fa-solid fa-circle-exclamation me-2"></i>{{ error_msg }}
+    </div>
+{% endif %}
+    <form method="POST">
+        {% csrf_token %}
+        <div class="input-group">
+            <label>Category Name</label>
+            <input type="text" name="name" required placeholder="e.g. Technical Workshop">
+        </div>
+        
+        <div class="input-group">
+            <label>Description</label>
+            <textarea name="description" placeholder="Short description of this category type..."></textarea>
+        </div>
+
+        <div class="input-group">
+            <label>Status</label>
+            <select name="status" required>
+                <option value="Active" selected>Active</option>
+                <option value="Inactive">Inactive</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn-submit"><i class="fa-solid fa-folder-plus me-2"></i> Create Category</button>
+    </form>
+</div>
+{% endblock %}

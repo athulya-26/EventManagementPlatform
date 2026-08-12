@@ -1,0 +1,50 @@
+{% extends 'dashboard_layout.html' %}
+{% block title %}Add Event Member{% endblock %}
+
+{% block content %}
+<style>
+    .center-box { background: #ffffff; width: 100%; max-width: 500px; padding: 40px; border-radius: 16px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1); margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 30px; }
+    .header h2 { color: #1e293b; font-size: 26px; font-weight: 700; }
+    .input-group { display: flex; flex-direction: column; margin-bottom: 20px; }
+    .input-group label { font-size: 14px; font-weight: 600; color: #475569; margin-bottom: 8px; }
+    .input-group input, .input-group select { width: 100%; padding: 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 15px; color: #334155; outline: none; transition: border-color 0.3s; }
+    .input-group input:focus, .input-group select:focus { border-color: #FF3366; }
+    .btn-bright { width: 100%; background-color: #FF3366; color: #ffffff; padding: 16px; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: all 0.3s ease; }
+    .btn-bright:hover { background-color: #e62050; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(255, 51, 102, 0.3); }
+</style>
+
+<div class="center-box">
+    <div class="header">
+        <h2>Add Event Member</h2>
+    </div>
+    {% if error_msg %}
+    <div class="alert alert-danger fw-bold text-center shadow-sm" style="border-radius: 10px;">
+        <i class="fa-solid fa-circle-exclamation me-2"></i>{{ error_msg }}
+    </div>
+{% endif %}
+    <form method="POST" action="">
+        {% csrf_token %}
+        <div class="input-group">
+            <label>Participant Full Name</label>
+            <input type="text" name="full_name" placeholder="John Doe" required>
+        </div>
+        <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="john@example.com" required>
+        </div>
+        <div class="input-group">
+            <label>Assign to Event</label>
+            <select name="event_id" required class="form-control" style="width: 100%; padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; outline: none; background-color: #f8fafc;">
+    <option value="" disabled selected>Select an event...</option>
+    {% for event in events %}
+        <option value="{{ event.id }}">{{ event.name }} ({{ event.start_date|date:"M d, Y" }})</option>
+    {% empty %}
+        <option value="" disabled>No active events available</option>
+    {% endfor %}
+</select>
+        </div>
+        <button type="submit" class="btn-bright">Add Member</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'dashboard_layout.html' %}
+{% block title %}View Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="center-box p-0 overflow-hidden" style="max-width: 100%;">
+            
+            <!-- Banner Background -->
+            <div style="height: 120px; background: linear-gradient(90deg, #4c1d95 0%, #8b5cf6 100%);"></div>
+            
+            <!-- Profile Info Container -->
+            <div class="px-5 pb-5 position-relative" style="margin-top: -60px;">
+                
+                <!-- Profile Image -->
+                <div class="mb-3">
+                    {% if profile_pic %}
+                        <img src="{{ profile_pic }}" alt="Profile" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 5px solid var(--bg-box); background-color: var(--bg-box); box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                    {% else %}
+                        <div style="width: 120px; height: 120px; border-radius: 50%; border: 5px solid var(--bg-box); background-color: var(--input-bg); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                            <i class="fa-solid fa-user text-muted" style="font-size: 50px;"></i>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Name & Title -->
+                <div class="mb-4 pb-4 border-bottom" style="border-color: var(--border-color) !important;">
+                    <h2 style="font-weight: 800; margin-bottom: 5px; color: var(--text-main);">
+                        {% if request.user.first_name %}{{ request.user.first_name }}{% else %}{{ request.user.username }}{% endif %}
+                    </h2>
+                    <p class="mb-0" style="color: #7C3AED; font-weight: 600; font-size: 15px;">
+                        {{ request.user.userprofile.job_title|default:"System Administrator" }}
+                    </p>
+                </div>
+
+                <!-- Contact & Settings Grid -->
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <p class="text-muted text-uppercase mb-1" style="font-size: 11px; font-weight: 700; letter-spacing: 1px;">Email Address</p>
+                        <p class="fw-bold" style="color: var(--text-main); font-size: 15px;">
+                            <i class="fa-solid fa-envelope me-2 text-muted"></i> {{ request.user.email|default:"Not provided" }}
+                        </p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <p class="text-muted text-uppercase mb-1" style="font-size: 11px; font-weight: 700; letter-spacing: 1px;">Phone Number</p>
+                        <p class="fw-bold" style="color: var(--text-main); font-size: 15px;">
+                            <i class="fa-solid fa-phone me-2 text-muted"></i> {{ request.user.userprofile.phone_number|default:"Not provided" }}
+                        </p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <p class="text-muted text-uppercase mb-1" style="font-size: 11px; font-weight: 700; letter-spacing: 1px;">Workspace Timezone</p>
+                        <p class="fw-bold" style="color: var(--text-main); font-size: 15px;">
+                            <i class="fa-solid fa-globe me-2 text-muted"></i> {{ request.user.userprofile.timezone|default:"Asia/Kolkata" }}
+                        </p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <p class="text-muted text-uppercase mb-1" style="font-size: 11px; font-weight: 700; letter-spacing: 1px;">System Alerts</p>
+                        <p class="fw-bold" style="font-size: 15px;">
+                            {% if request.user.userprofile.email_notifications %}
+                                <span class="badge bg-success bg-opacity-25 text-success border border-success"><i class="fa-solid fa-bell me-1"></i> Enabled</span>
+                            {% else %}
+                                <span class="badge bg-secondary bg-opacity-25 text-muted border"><i class="fa-solid fa-bell-slash me-1"></i> Disabled</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-5 text-end">
+                    <a href="{% url 'dashboard_page' 'edit-profile' %}" class="btn-bright text-decoration-none d-inline-block">
+                        <i class="fa-solid fa-pen-to-square me-2"></i> Edit Profile
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin QR Scanner</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- The Camera Library -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body class="bg-dark text-white">
+    <div class="container py-5 max-w-md" style="max-width: 600px;">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">Door Scanner</h2>
+            <p class="text-secondary">Point camera at participant's screen</p>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-light btn-sm">Back to Dashboard</a>
+        </div>
+
+        <!-- The Camera Viewport -->
+        <div class="card bg-black border-secondary mb-3">
+            <div id="reader" width="600px"></div>
+        </div>
+
+        <!-- The Alert Box (Shows Success or Error) -->
+        <div id="result-box" class="alert text-center" style="display: none; font-size: 1.2rem; font-weight: bold;"></div>
+    </div>
+
+    <script>
+        // Setup the scanner
+        const html5QrcodeScanner = new Html5QrcodeScanner(
+            "reader", { fps: 10, qrbox: {width: 250, height: 250} }, false);
+
+        // Keep track of the last scan to avoid rapid-fire double scanning
+        let lastScannedCode = null;
+
+        function onScanSuccess(decodedText, decodedResult) {
+            // Prevent scanning the exact same code 10 times a second
+            if (decodedText === lastScannedCode) return;
+            lastScannedCode = decodedText;
+
+            const resultBox = document.getElementById('result-box');
+            resultBox.style.display = 'block';
+            resultBox.className = 'alert alert-info text-center';
+            resultBox.innerText = 'Checking database...';
+
+            // Send the scanned text (UUID) to our Django API
+            fetch('/api/scan-ticket/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ ticket_id: decodedText })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Change the alert box color based on the response!
+                if (data.status === 'success') {
+                    resultBox.className = 'alert alert-success text-center text-success bg-success bg-opacity-25 border-success';
+                } else if (data.status === 'warning') {
+                    resultBox.className = 'alert alert-warning text-center text-warning bg-warning bg-opacity-25 border-warning';
+                } else {
+                    resultBox.className = 'alert alert-danger text-center text-danger bg-danger bg-opacity-25 border-danger';
+                }
+                resultBox.innerText = data.message;
+                
+                // Reset the scanner lock after 3 seconds so you can scan the next person
+                setTimeout(() => { lastScannedCode = null; }, 3000);
+            });
+        }
+
+        // Turn on the camera!
+        html5QrcodeScanner.render(onScanSuccess);
+    </script>
+</body>
+</html>

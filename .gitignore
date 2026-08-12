@@ -1,0 +1,27 @@
+# Environments
+env/
+.venv/
+venv/
+ENV/
+
+# Django Database (Never push your local test database to public repos)
+db.sqlite3
+
+# User Uploaded Media (QR Codes, Profile Pics)
+media/
+/media
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# VS Code / IDE settings
+.vscode/
+.idea/
+*.swp
+
+# Environment Variables (Secrets)
+.env

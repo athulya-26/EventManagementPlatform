@@ -1,0 +1,43 @@
+{% extends 'dashboard_layout.html' %}
+{% block title %}Add to Wishlist{% endblock %}
+
+{% block content %}
+<style>
+    .center-box { background: #ffffff; width: 100%; max-width: 500px; padding: 40px; border-radius: 16px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1); margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 30px; }
+    .header h2 { color: #1e293b; font-size: 26px; font-weight: 700; }
+    .header p { color: #64748b; font-size: 14px; margin-top: 5px; }
+    .input-group { display: flex; flex-direction: column; margin-bottom: 20px; }
+    .input-group label { font-size: 14px; font-weight: 600; color: #475569; margin-bottom: 8px; }
+    .input-group input, .input-group select { width: 100%; padding: 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 15px; color: #334155; outline: none; transition: border-color 0.3s; }
+    .input-group input:focus, .input-group select:focus { border-color: #FF3366; }
+    .btn-bright { width: 100%; background-color: #FF3366; color: #ffffff; padding: 16px; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: all 0.3s ease; }
+    .btn-bright:hover { background-color: #e62050; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(255, 51, 102, 0.3); }
+</style>
+
+<div class="center-box">
+    <div class="header">
+        <h2>Add to Wishlist</h2>
+        <p>Manually save an event for a user.</p>
+    </div>
+    <form method="POST" action="">
+        {% csrf_token %}
+        <div class="input-group">
+            <label>User Email Address</label>
+            <input type="email" name="user_email" placeholder="e.g., student@university.edu" required>
+        </div>
+        <div class="input-group">
+            <label>Target Event</label>
+           <select name="event_id" required class="form-control" style="width: 100%; padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; outline: none; background-color: #f8fafc;">
+    <option value="" disabled selected>Choose an event to save...</option>
+    {% for event in events %}
+        <option value="{{ event.id }}">{{ event.name }}</option>
+    {% empty %}
+        <option value="" disabled>No events available</option>
+    {% endfor %}
+</select>
+        </div>
+        <button type="submit" class="btn-bright">Save to User's Wishlist</button>
+    </form>
+</div>
+{% endblock %}

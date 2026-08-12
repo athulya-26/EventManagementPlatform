@@ -1,0 +1,78 @@
+{% extends 'dashboard_layout.html' %}
+
+{% block title %}My Wishlist{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-2">
+    <div class="mb-4">
+        <h2 class="fw-bold m-0"><i class="fa-solid fa-heart me-2 text-danger"></i>My Wishlist</h2>
+        <p class="text-muted">Events you are keeping an eye on.</p>
+    </div>
+
+    <div class="row g-4">
+        {% for wishlist in wishlists %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-0" style="border-radius: 16px; overflow: hidden; transition: transform 0.2s;">
+                <!-- Card Header -->
+                <div class="bg-dark text-white p-4 text-center position-relative">
+                    <h4 class="mb-1 fw-bold">{{ wishlist.event.name }}</h4>
+                    <span class="badge bg-light bg-opacity-25 text-white border border-light border-opacity-50 mt-2">
+                        {{ wishlist.event.category.name }}
+                    </span>
+                </div>
+                
+                <!-- Card Body -->
+                <div class="card-body bg-white p-4">
+                    <div class="d-flex align-items-center mb-3 text-muted">
+                        <i class="fa-regular fa-calendar-days text-primary me-3 fs-5"></i>
+                        <div>
+                            <small class="text-uppercase fw-bold d-block" style="font-size: 0.7em;">Date</small>
+                            <span class="fw-medium">{{ wishlist.event.start_date|date:"M d, Y" }}</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-4 text-muted">
+                        <i class="fa-solid fa-location-dot text-danger me-3 fs-5"></i>
+                        <div>
+                            <small class="text-uppercase fw-bold d-block" style="font-size: 0.7em;">Venue</small>
+                            <span class="fw-medium">{{ wishlist.event.venue }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-2 mt-auto">
+                        <!-- REGISTER FORM (Triggers the available-events logic behind the scenes) -->
+                        <form method="POST" action="{% url 'dashboard_page' 'available-events' %}" class="flex-grow-1 m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="register">
+                            <input type="hidden" name="event_id" value="{{ wishlist.event.id }}">
+                            <button type="submit" class="btn btn-primary w-100 fw-bold rounded-pill">
+                                Register Now
+                            </button>
+                        </form>
+                        
+                        <!-- REMOVE FROM WISHLIST FORM -->
+                        <form method="POST" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="remove">
+                            <input type="hidden" name="wishlist_id" value="{{ wishlist.id }}">
+                            <button type="submit" class="btn btn-outline-secondary rounded-circle px-3" title="Remove">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-light border text-center py-5 shadow-sm rounded-4">
+                <i class="fa-regular fa-heart fs-1 mb-3 text-muted"></i>
+                <h4 class="fw-bold">Your wishlist is empty</h4>
+                <p class="text-muted">Find events you like and click the heart icon to save them here!</p>
+                <a href="{% url 'dashboard_page' 'available-events' %}" class="btn btn-primary mt-3 px-4 rounded-pill">Browse Events</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'dashboard_layout.html' %}
+{% block title %}Events Overview{% endblock %}
+
+{% block content %}
+<style>
+    .center-box { background: #ffffff; width: 100%; max-width: 900px; padding: 40px; border-radius: 16px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1); margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+    .header h2 { color: #1e293b; font-size: 28px; }
+    .btn-bright { background-color: #FF3366; color: #ffffff; padding: 12px 25px; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; transition: all 0.3s ease; }
+    .btn-bright:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(255, 51, 102, 0.3); }
+    .event-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+    .event-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; transition: transform 0.2s, box-shadow 0.2s; }
+    .event-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+    .event-card h3 { color: #334155; margin-bottom: 10px; font-size: 18px; }
+    .event-card p { color: #64748b; font-size: 14px; margin-bottom: 15px; line-height: 1.5; }
+    .event-date { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; margin-bottom: 15px; }
+    .btn-outline { display: block; text-align: center; width: 100%; background: transparent; color: #FF3366; border: 2px solid #FF3366; padding: 10px; border-radius: 8px; font-weight: 700; text-decoration: none; transition: all 0.3s; }
+    .btn-outline:hover { background: #FF3366; color: white; }
+</style>
+
+<div class="center-box">
+    <div class="header">
+        <h2>Active Events Overview</h2>
+        <a href="{% url 'dashboard_page' 'create-event' %}" class="btn-bright">+ Schedule Event</a>
+    </div>
+
+    <div class="event-grid">
+        {% for event in active_events %}
+        <div class="event-card">
+            <span class="event-date">{{ event.date|date:"M d, Y" }}</span>
+            <h3>{{ event.name }}</h3>
+            <p>{{ event.description }}</p>
+            <a href="{% url 'manage_event' event.id %}" class="btn-outline">Manage Event</a>
+        </div>
+        {% empty %}
+        <p>No active events scheduled.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

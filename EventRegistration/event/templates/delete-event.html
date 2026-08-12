@@ -1,0 +1,25 @@
+{% extends 'dashboard_layout.html' %}
+{% block title %}Delete Event{% endblock %}
+{% block content %}
+<div class="form-container" style="background-color: #ffffff; width: 100%; max-width: 600px; padding: 40px; border-radius: 20px; box-shadow: 0 15px 35px rgba(15, 23, 42, 0.08); margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 20px;">
+        <i class="fa-solid fa-calendar-xmark" style="font-size: 40px; color: #ef4444; margin-bottom: 10px;"></i>
+        <h2 style="color: #0f172a; margin: 0;">Delete Event</h2>
+        <p style="color: #ef4444; font-size: 14px; font-weight: bold;">Warning: This action cannot be undone.</p>
+    </div>
+    
+    <form method="POST">
+        {% csrf_token %}
+        <div class="input-group" style="display: flex; flex-direction: column; margin-bottom: 20px;">
+            <label style="font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px; text-transform: uppercase;">Select Event to Delete</label>
+            <select name="event_id" required style="...">
+                <option value="" disabled selected>Choose an event...</option>
+                {% for event in events %}
+                <option value="{{ event.id }}">{{ event.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" style="width: 100%; background-color: #ef4444; color: #ffffff; border: none; padding: 16px; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; text-transform: uppercase;">Permanently Delete Event</button>
+    </form>
+</div>
+{% endblock %}
