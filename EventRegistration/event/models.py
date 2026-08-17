@@ -36,6 +36,14 @@ class Event(models.Model):
     def __str__(self):
         return self.name
 
+    def get_participant_count(self):
+        from .models import Registration
+        return Registration.objects.filter(event=self).count()
+
+    def get_wishlist_count(self):
+        from .models import Wishlist
+        return Wishlist.objects.filter(event=self).count()
+
 class Registration(models.Model):
     full_name = models.CharField(max_length=100)
     email = models.EmailField()

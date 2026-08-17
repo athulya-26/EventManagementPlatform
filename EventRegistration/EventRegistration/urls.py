@@ -25,6 +25,8 @@ urlpatterns = [
     path('notification/read/<int:notif_id>/', views.mark_notification_read, name='mark_notification_read'),
     # Add this right below your other dashboard/participant paths
     path('ticket/<int:ticket_id>/', views.ticket_detail, name='ticket_detail'),
+    # Add this with your other paths
+    path('api/chatbot/', views.chatbot_api, name='chatbot_api'),
 ]
 
 # Serve media files (like QR codes)

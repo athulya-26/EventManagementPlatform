@@ -119,10 +119,20 @@ def template_page(request, page):
     if page not in allowed_pages:
         raise Http404
         
+    # ... inside template_page function ...
+    
     template_name = f"{page}.html"
     
     today = timezone.now().date()
+    
+    # 1. Automatically mark past events as Completed
     Event.objects.filter(end_date__lt=today).exclude(status__iexact='completed').update(status='Completed')
+
+    # 2. NEW: Automatically delete all wishlists tied to completed events
+    Wishlist.objects.filter(event__status__iexact='completed').delete()
+    
+    # 3. NEW: Automatically delete all registrations tied to completed events
+    Registration.objects.filter(event__status__iexact='completed').delete()
 
     generate_date_notifications(request.user.email)
     user_notifications = Notification.objects.filter(user_email=request.user.email, is_read=False).order_by('-created_at')
@@ -320,13 +330,13 @@ def template_page(request, page):
         if request.method == 'POST':
             action = request.POST.get('action')
             item_id = request.POST.get('item_id')
-
+            
             if action == 'delete':
                 try:
                     event_to_delete = Event.objects.get(id=item_id)
                     event_name = event_to_delete.name
                     event_date = event_to_delete.start_date
-
+                    
                     if hasattr(request.user, 'userprofile') and request.user.userprofile.email_notifications:
                         affected_members = Registration.objects.filter(event=event_to_delete)
                         for member in affected_members:
@@ -334,11 +344,11 @@ def template_page(request, page):
                                 user_email=member.email,
                                 message=f"Alert: The event '{event_name}' scheduled for {event_date} has been canceled."
                             )
-
+                    
                     event_to_delete.delete()
                 except Event.DoesNotExist:
                     pass
-
+                    
             elif action == 'edit':
                 try:
                     event_to_edit = Event.objects.get(id=item_id)
@@ -350,8 +360,20 @@ def template_page(request, page):
                     
             return redirect('dashboard_page', page='event-list')
             
+        # 1. Fetch the events and LOCK THEM IN MEMORY using list()
+        # --- THE BULLETPROOF METHOD ---
         active_events = Event.objects.exclude(status__iexact='completed').select_related('category').order_by('start_date')
-        context = {**base_context, 'events': active_events}
+        
+        # Calculate the highest wishlist count for the "Most Liked" badge
+        max_wishlist_count = 0
+        if active_events:
+            max_wishlist_count = max(event.get_wishlist_count() for event in active_events)
+                                     
+        context = {
+            **base_context, 
+            'events': active_events,
+            'max_wishlist_count': max_wishlist_count
+        }
         return render(request, template_name, context)
 
     elif template_name == 'complete-event-list.html':
@@ -666,3 +688,60 @@ def ticket_detail(request, ticket_id):
     }
     
     return render(request, 'ticket-detail.html', context)
+
+# ---------------- CHATBOT API ---------------- #
+# ---------------- CHATBOT API ---------------- #
+def chatbot_api(request):
+    if request.method == 'POST':
+        try:
+            # Read the JSON data sent from JavaScript
+            data = json.loads(request.body)
+            user_message = data.get('message', '').lower()
+            
+            # --- The Bot's Upgraded Brain (Admin & Participant Logic) ---
+            
+            # 1. Ticket & Registration Queries (Participant)
+            if 'ticket' in user_message or 'register' in user_message:
+                reply = "To get a ticket, head to 'Browse Events' and click 'Register Now'. Your QR code will instantly appear in 'My Tickets'!"
+                
+            # 2. QR Scanner Queries (Admin)
+            elif 'scan' in user_message or 'qr' in user_message or 'check in' in user_message:
+                reply = "Admins can use the 'QR Scanner' tool to scan participant tickets at the door. Once scanned, the ticket will be marked as 'Already Used'."
+                
+            # 3. Event Creation & Management (Admin)
+            elif 'create event' in user_message or 'new event' in user_message or 'add event' in user_message:
+                reply = "Admins can create events using the 'Create Event' page. Ensure you have created a Category first! Note: Past events can only be created if their status is set to 'Completed'."
+                
+            # 4. Deleting & Cancelling Events (Shared)
+            elif 'cancel' in user_message or 'delete' in user_message:
+                reply = "Admins can delete events from the 'Event List' page. If an active event is deleted, all registered members will receive an automatic notification and their tickets will expire."
+                
+            # 5. Category Queries (Admin)
+            elif 'category' in user_message or 'categories' in user_message:
+                reply = "Categories group your events (like Tech, Sports, etc.). Admins must create them in 'Create Category' before making an event. Manage them in the 'Category List'."
+                
+            # 6. Participant Management (Admin)
+            elif 'member' in user_message or 'participant' in user_message or 'guest list' in user_message:
+                reply = "Admins can manually assign tickets using 'Add Event Member', and view everyone registered globally in the 'Join Event List'. Participant counts also appear on the main Event List table."
+                
+            # 7. Wishlist Queries (Shared)
+            elif 'wishlist' in user_message or 'heart' in user_message:
+                reply = "Participants can save events for later using the heart icon. Admins can view the 'Event Wish List' to see which events are getting the most attention globally."
+                
+            # 8. Notifications Queries (Shared)
+            elif 'notification' in user_message or 'alert' in user_message or 'bell' in user_message:
+                reply = "The system automatically sends notifications for upcoming events (Today/Tomorrow) and alerts users if an event they registered for is cancelled."
+                
+            # 9. Greetings
+            elif 'hello' in user_message or 'hi' in user_message or 'hey' in user_message:
+                reply = "Hello! I am your automated Event Assistant. Ask me how to create events, scan QR codes, get tickets, or manage categories!"
+                
+            # 10. Fallback Catch-all
+            else:
+                reply = "I'm still learning the system! You can ask me about creating events, scanning QR codes, getting tickets, categories, or managing participants."
+                
+            return JsonResponse({'reply': reply})
+        except Exception as e:
+            return JsonResponse({'reply': 'Sorry, my circuits are crossed right now.'})
+            
+    return JsonResponse({'error': 'Invalid request'}, status=400)
