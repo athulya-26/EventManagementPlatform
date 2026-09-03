@@ -16,7 +16,13 @@ from django.contrib.auth.models import User
 from django.contrib import messages
 from django.contrib.auth.hashers import make_password
 from django.shortcuts import render, redirect, get_object_or_404
+import os
+import google.generativeai as genai
+from dotenv import load_dotenv
 
+# Load the API key from your .env file
+load_dotenv()
+genai.configure(api_key=os.environ.get("GEMINI_API_KEY"))
 
 # --- NEW HELPER FUNCTION ---
 def get_profile_pic(user):
@@ -655,7 +661,23 @@ def participant_dashboard(request):
     generate_participant_notifications(request.user)
         
     # Fetch tickets linked to this user's email
-    tickets = Registration.objects.filter(email__iexact=request.user.email).select_related('event')
+    # Fetch tickets but EXCLUDE those that are already checked in OR tied to completed events
+    # 1. Actually DELETE tickets that are already used
+    Registration.objects.filter(
+        email=request.user.email, 
+        is_checked_in=True
+    ).delete()
+
+    # 2. Actually DELETE tickets for completed events
+    Registration.objects.filter(
+        email=request.user.email, 
+        event__status__iexact='completed'
+    ).delete()
+
+    # 3. Fetch whatever is left to display on the page
+    tickets = Registration.objects.filter(email=request.user.email)
+    
+    # Pass 'tickets' to your context as usual
     
     # NEW: Fetch unread notifications using user_email!
     unread_notifs = Notification.objects.filter(user_email=request.user.email, is_read=False).order_by('-created_at')
@@ -689,59 +711,32 @@ def ticket_detail(request, ticket_id):
     
     return render(request, 'ticket-detail.html', context)
 
-# ---------------- CHATBOT API ---------------- #
-# ---------------- CHATBOT API ---------------- #
+# ---------------- CHATBOT API (GEMINI UPGRADE) ---------------- #
 def chatbot_api(request):
     if request.method == 'POST':
         try:
-            # Read the JSON data sent from JavaScript
             data = json.loads(request.body)
-            user_message = data.get('message', '').lower()
+            user_message = data.get('message', '')
             
-            # --- The Bot's Upgraded Brain (Admin & Participant Logic) ---
+            # 1. Define the AI's personality and instructions
+            prompt = f"""
+            You are the official AI assistant for an Event Management Platform. 
+            - For platform questions: You know admins can create events, manage categories, and use the QR Scanner to check in tickets. You know participants can register for events, view their digital QR pass, and add events to their wishlist.
+            - For unrelated questions: If the user asks something completely outside of event management (like coding, history, math, or jokes), answer it fully, politely, and accurately as a general AI.
+            - Keep your responses concise, friendly, and formatted nicely.
+
+            User's message: {user_message}
+            """
             
-            # 1. Ticket & Registration Queries (Participant)
-            if 'ticket' in user_message or 'register' in user_message:
-                reply = "To get a ticket, head to 'Browse Events' and click 'Register Now'. Your QR code will instantly appear in 'My Tickets'!"
-                
-            # 2. QR Scanner Queries (Admin)
-            elif 'scan' in user_message or 'qr' in user_message or 'check in' in user_message:
-                reply = "Admins can use the 'QR Scanner' tool to scan participant tickets at the door. Once scanned, the ticket will be marked as 'Already Used'."
-                
-            # 3. Event Creation & Management (Admin)
-            elif 'create event' in user_message or 'new event' in user_message or 'add event' in user_message:
-                reply = "Admins can create events using the 'Create Event' page. Ensure you have created a Category first! Note: Past events can only be created if their status is set to 'Completed'."
-                
-            # 4. Deleting & Cancelling Events (Shared)
-            elif 'cancel' in user_message or 'delete' in user_message:
-                reply = "Admins can delete events from the 'Event List' page. If an active event is deleted, all registered members will receive an automatic notification and their tickets will expire."
-                
-            # 5. Category Queries (Admin)
-            elif 'category' in user_message or 'categories' in user_message:
-                reply = "Categories group your events (like Tech, Sports, etc.). Admins must create them in 'Create Category' before making an event. Manage them in the 'Category List'."
-                
-            # 6. Participant Management (Admin)
-            elif 'member' in user_message or 'participant' in user_message or 'guest list' in user_message:
-                reply = "Admins can manually assign tickets using 'Add Event Member', and view everyone registered globally in the 'Join Event List'. Participant counts also appear on the main Event List table."
-                
-            # 7. Wishlist Queries (Shared)
-            elif 'wishlist' in user_message or 'heart' in user_message:
-                reply = "Participants can save events for later using the heart icon. Admins can view the 'Event Wish List' to see which events are getting the most attention globally."
-                
-            # 8. Notifications Queries (Shared)
-            elif 'notification' in user_message or 'alert' in user_message or 'bell' in user_message:
-                reply = "The system automatically sends notifications for upcoming events (Today/Tomorrow) and alerts users if an event they registered for is cancelled."
-                
-            # 9. Greetings
-            elif 'hello' in user_message or 'hi' in user_message or 'hey' in user_message:
-                reply = "Hello! I am your automated Event Assistant. Ask me how to create events, scan QR codes, get tickets, or manage categories!"
-                
-            # 10. Fallback Catch-all
-            else:
-                reply = "I'm still learning the system! You can ask me about creating events, scanning QR codes, getting tickets, categories, or managing participants."
-                
-            return JsonResponse({'reply': reply})
+            # 2. Call the Gemini API
+            model = genai.GenerativeModel('gemini-3.6-flash')
+            response = model.generate_content(prompt)
+            
+            # 3. Send the AI's response back to the frontend
+            return JsonResponse({'reply': response.text})
+            
         except Exception as e:
-            return JsonResponse({'reply': 'Sorry, my circuits are crossed right now.'})
+            print(f"Gemini Error: {e}")
+            return JsonResponse({'reply': 'Sorry, my AI brain is experiencing a temporary connection issue. Please try again!'})
             
     return JsonResponse({'error': 'Invalid request'}, status=400)
